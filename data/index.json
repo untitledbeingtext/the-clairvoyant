@@ -23,7 +23,8 @@
       "major_arcana/the_devil.json",
       "major_arcana/the_empress.json",
       "major_arcana/the_emperor.json",
-      "major_arcana/the_hierophant.json"
+      "major_arcana/the_hierophant.json",
+      "major_arcana/the_lovers.json"
     ],
     "minor_arcana": {
       "wands": [],

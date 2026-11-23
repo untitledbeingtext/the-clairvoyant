@@ -1,0 +1,43 @@
+{
+  "id": "the_lovers",
+  "name": "VI. The Lovers",
+  "anchorCol": 15,
+  "anchorRow": 15,
+  "keywords": [],
+  "meaning": {
+    "upright": "",
+    "reversed": ""
+  },
+  "pattern": [
+    ".P..P..P..P..P..P..P..P..P..P.",
+    "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    ".P..........................P.",
+    ".P.PPPPPPP..PP..P.P.P.P.P.P.P.",
+    "PP..P.P.PPP.P.P..P.P.P.P.P..PP",
+    ".P...P.P.PPPPP..............P.",
+    ".P....P.P.PPP...PP..PPPPPPP.P.",
+    "PP..P....PPPP..P.P.PPP.P.P..PP",
+    ".P.P.PPPPPPP.P..PPPPP.P.P...P.",
+    ".P..P.PPP...P....PPP.P.P....P.",
+    "PP...P.P..P......PPPP....P..PP",
+    ".P.P..P....P....P.PPPPPPP.P.P.",
+    ".P..P......P.....P...PPP.P..P.",
+    "PP...PP..PPPP.P.......P.P...PP",
+    ".P.PPP....P.PP.....PP..P....P.",
+    ".P.PP..PPPP.....P..PPP......P.",
+    "PP.P..PP...P..PPP...PP...PP.PP",
+    ".P.P.PP..P..P.PP..P...P.PPP.P.",
+    ".P.PPP.......P....PP..P.PP..P.",
+    "PP.PP..P..PPP.PPP..P...P....PP",
+    ".P.P..PP.PP.....PP..PP.P.PP.P.",
+    ".P.P.PP..P..P.P..P....PP.PP.P.",
+    "PP.P.PP..P.PPPPP.P.PP...P...PP",
+    ".P.PP....P..PPP..P.PPP.P....P.",
+    ".P.PP.PP.PP..P..PP..PP.P.PP.P.",
+    "PP.P.P.P..PP...PP.....P..PP.PP",
+    ".P..P..PP..PPPPP..PPPP.PP...P.",
+    ".P..........................P.",
+    "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    ".P..P..P..P..P..P..P..P..P..P."
+  ]
+}

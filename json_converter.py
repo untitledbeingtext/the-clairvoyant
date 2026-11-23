@@ -56,9 +56,9 @@ def convert_csv_to_json(
 
 
 convert_csv_to_json(
-    filename="THE WITCH - THE HIEROPHANT",
-    card_id="the_hierophant",
-    card_name="V. The Hierophant",
+    filename="THE WITCH - THE LOVERS",
+    card_id="the_lovers",
+    card_name="VI. The Lovers",
     keywords=[],
     upright="",
     reversed_meaning="",
