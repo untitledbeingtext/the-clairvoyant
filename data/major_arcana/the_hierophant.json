@@ -1,0 +1,43 @@
+{
+  "id": "the_hierophant",
+  "name": "V. The Hierophant",
+  "anchorCol": 15,
+  "anchorRow": 15,
+  "keywords": [],
+  "meaning": {
+    "upright": "",
+    "reversed": ""
+  },
+  "pattern": [
+    ".P..P..P..P.....P..P..P..P..P.",
+    "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    ".P..........................P.",
+    ".P..PPP..P.P..PP..P.P..PPP..P.",
+    "PP.P...P..P..PPPP..P..P...P.PP",
+    ".P.P.P..PP..PP..PP..PP..P.P.P.",
+    ".P..PP.P...PP....PP...P.PP..P.",
+    "PP.....P..PP......PP..P.....PP",
+    ".P.PP.P..PP...PP...PP..PPPP.P.",
+    ".P..P.P.PP....PP....PP.P.P..P.",
+    "PP..P.P.P...PPPPPP...P.P.P..PP",
+    ".P..P.P.P...PPPPPP...P.P.P..P.",
+    ".P..P.P.P.....PP.....P.P.P..P.",
+    "PP......PP....PP....PP......PP",
+    ".P..PPP..P....PP....P..PPP..P.",
+    ".P.PP.PP.P....PP....P.PP.PP.P.",
+    "PP.P...P.PP........PP.P...P.PP",
+    ".P.PP.PP...P......P...PP.PP.P.",
+    ".P..PPPP..P.PPPPPP.P..PPPP..P.",
+    "PP.....PP..P......P..PP.....PP",
+    ".P.P....PP..PPPPPP..PP....P.P.",
+    ".P.P.....PP........PP.....P.P.",
+    "PP.P......PP......PP......P.PP",
+    ".P.PPPP..P.PP....PP.P..PPPP.P.",
+    ".P.PPPP...P.PP..PP.P...PPPP.P.",
+    "PP.P..P..PPP.P..P.PPP..P..P.PP",
+    ".P.P..P...P........P...P..P.P.",
+    ".P..........................P.",
+    "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    ".P..P..P..P..P..P..P..P..P..P."
+  ]
+}
