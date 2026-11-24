@@ -1,0 +1,43 @@
+{
+  "id": "the_chariot",
+  "name": "VII. The Chariot",
+  "anchorCol": 15,
+  "anchorRow": 15,
+  "keywords": [],
+  "meaning": {
+    "upright": "",
+    "reversed": ""
+  },
+  "pattern": [
+    ".P..P..P..P..P..P..P..P..P..P.",
+    "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    ".P..........................P.",
+    ".P......P.....P..P.PPPPPPPP.P.",
+    "PP.P..P.P.P..P.P..P.........PP",
+    ".P.....PPP....P.....PPPPPPP.P.",
+    ".P...PPP.PPP........P.P.PPP.P.",
+    "PP.P...PPP...P......PP.PPPP.PP",
+    ".P....P.P.P.....P...P.PPP.P.P.",
+    ".P......P......P.P..PPPP.PP.P.",
+    "PP..P...P...P...P...PPP.P.P.PP",
+    ".P...P..P..P.........P.P.P..P.",
+    ".P......P....P..P.P...P.P...P.",
+    "PP..........PPPPP.PPP..P..P.PP",
+    ".P..P..P.P....PPP.P.PP...P..P.",
+    ".P.PPPPP.PPP.PPPP.PPP.P...P.P.",
+    "PP...PPP.P.P......PPPPP..P..PP",
+    ".P..PPPP.PPP.PPPP.PPPP.P..P.P.",
+    ".P.......PPP.PP.P.PPPPPP.P..P.",
+    "PP..PPPP.PPP.PPPP.PPPP......PP",
+    ".P..PP.P.PPP.PPPP...PPP.PPP.P.",
+    ".P..PPPP.PPP......PPPP..P.P.P.",
+    "PP..PPPP...P.PPPP.PPPPP.PPP.PP",
+    ".P.......PPP..PP...PPP..PPP.P.",
+    ".P..PPPP.PPPP.....PPPPP.PPP.P.",
+    "PP...PP...PPPPPPP..PPPPP.PP.PP",
+    ".P.......PPPPPPPPP..PPP.P...P.",
+    ".P..........................P.",
+    "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    ".P..P..P..P..P..P..P..P..P..P."
+  ]
+}
