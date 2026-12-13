@@ -17,6 +17,10 @@
   const ROW_GAP = 1;
   const TITLE_MARGIN_GRID = 5;
 
+  const FRAME_BROWN = "#4e4035";
+  const NEON_PRIMARY = "#e7f70e";
+  const NEON_SECONDARY = "#c7dc7c";
+
   document.documentElement.style.overscrollBehavior = "none";
   document.body.style.overscrollBehavior = "none";
 
@@ -35,7 +39,6 @@
   let titleData = null;
   let titleVerticalData = null;
 
-  //fade away
   const hoveredGridCells = new Map();
   const TRAIL_FADE_DURATION = 100;
 
@@ -49,7 +52,6 @@
     return { width, height };
   }
 
-  // overscroll + grid step snapping
   function getClampedScroll() {
     const { width, height } = getViewportSize();
     const docWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth, width);
@@ -67,7 +69,6 @@
     return { scrollX, scrollY };
   }
 
-  // Grid snapping khi dừng scroll
   let scrollSnapTimer = null;
   let isSnappingScroll = false;
 
@@ -99,12 +100,13 @@
   }
 
   window.addEventListener("scroll", () => {
+    syncPlacedCardDomPositions();
     if (isSnappingScroll) return;
     clearTimeout(scrollSnapTimer);
     scrollSnapTimer = setTimeout(snapWindowScrollToGrid, 90);
   }, { passive: true });
 
-  // import index.json
+  // Import index.json
   try {
     const indexResponse = await fetch("./data/index.json");
 
@@ -163,7 +165,7 @@
     console.warn("Liveserver error", err);
   }
 
-  //shuffle card
+  // Shuffle card
   let shuffledDeck = [];
   let lastDrawnCardIndex = -1;
 
@@ -193,7 +195,7 @@
     return nextIdx;
   }
 
-  //console drag & center-bottom positioning
+  // Console drag & center-bottom positioning
   const guideConsole = document.getElementById("guideConsole");
   const consoleToggleBtn = document.getElementById("consoleToggleBtn");
   const consoleCloseBtn = document.getElementById("consoleCloseBtn");
@@ -379,9 +381,11 @@
 
   const ctx = canvas.getContext("2d");
 
-  const placedCards = [];
-  let paletteIndex = 0;
+  const cardLayer = document.createElement("div");
+  cardLayer.className = "tarot-card-layer";
+  document.body.appendChild(cardLayer);
 
+  const placedCards = [];
   let nextCardIndex = drawNextCardIndex();
   let hoverGridPos = null;
   let isHoveringUI = false;
@@ -463,7 +467,6 @@
     return getItemMetrics(activeTitleData);
   }
 
-  // shrink measurement
   function getCenteredSlotsLayout() {
     const { width, height } = getViewportSize();
     const viewCols = Math.floor(width / GRID_SIZE);
@@ -544,45 +547,83 @@
     return null;
   }
 
-  function getCenteredCardAnchorInSlot(slot, card) {
-    const pattern = card.pattern || [];
+  function createTarotCardElement(cardData, slot) {
+    const pattern = cardData.pattern || [];
     const totalRows = pattern.length || CARD_ROWS;
     const totalCols = (pattern[0] && pattern[0].length) || CARD_COLS;
-    const anchorCol = card.anchorCol ?? Math.floor(totalCols / 2);
 
-    const horizontalMargin = Math.floor((SLOT_COLS - totalCols) / 2);
-    const baseCol = slot.minCol + horizontalMargin + anchorCol;
-    const baseRow = slot.minRow + SLOT_OFFSET_TOP + (totalRows - 1);
+    const cardEl = document.createElement("aside");
+    cardEl.className = "tarot-card";
+    cardEl.style.setProperty("--card-cols", String(totalCols));
+    cardEl.style.setProperty("--card-rows", String(totalRows));
+    cardEl.style.setProperty("--offset-x", String(SLOT_OFFSET_X));
+    cardEl.style.setProperty("--offset-top", String(SLOT_OFFSET_TOP));
+    cardEl.style.setProperty("--offset-bottom", String(SLOT_OFFSET_BOTTOM));
+    cardEl.style.setProperty("--label-rows", String(LABEL_ROWS));
+    cardEl.style.backgroundColor = FRAME_BROWN;
 
-    return { baseCol, baseRow };
+    const innerCanvas = document.createElement("canvas");
+    innerCanvas.className = "tarot-card-canvas";
+    innerCanvas.width = totalCols * GRID_SIZE;
+    innerCanvas.height = totalRows * GRID_SIZE;
+    innerCanvas.style.width = `${totalCols * GRID_SIZE}px`;
+    innerCanvas.style.height = `${totalRows * GRID_SIZE}px`;
+
+    const labelEl = document.createElement("div");
+    labelEl.className = "tarot-card-label";
+    labelEl.style.maxWidth = `${LABEL_COLS * GRID_SIZE}px`;
+    labelEl.textContent = cardData.name || "";
+
+    cardEl.appendChild(innerCanvas);
+    cardEl.appendChild(labelEl);
+    cardLayer.appendChild(cardEl);
+
+    const { scrollX, scrollY } = getClampedScroll();
+    cardEl.style.left = `${slot.minCol * GRID_SIZE - scrollX}px`;
+    cardEl.style.top = `${slot.minRow * GRID_SIZE - scrollY}px`;
+
+    return { cardEl, innerCanvas };
   }
 
-  function getCardBounds(baseCol, baseRow, card) {
-    const pattern = card.pattern || [];
-    const totalRows = pattern.length || CARD_ROWS;
+  function drawCardGrowthStep(cardObj) {
+    const { innerCanvas, pattern, currentRowOffset } = cardObj;
+    if (!innerCanvas || !pattern.length) return;
+
+    const totalRows = pattern.length;
     const totalCols = (pattern[0] && pattern[0].length) || CARD_COLS;
-    const anchorCol = card.anchorCol ?? Math.floor(totalCols / 2);
+    const cCtx = innerCanvas.getContext("2d");
 
-    const minCol = baseCol - anchorCol;
-    const maxCol = minCol + totalCols - 1;
-    const maxRow = baseRow + LABEL_ROWS;
-    const minRow = baseRow - (totalRows - 1);
+    cCtx.clearRect(0, 0, totalCols * GRID_SIZE, totalRows * GRID_SIZE);
 
-    return { minCol, maxCol, minRow, maxRow, totalCols, totalRows, anchorCol };
+    for (let step = 0; step <= currentRowOffset; step++) {
+      const patternRowIndex = totalRows - 1 - step;
+      const rowStr = pattern[patternRowIndex];
+      if (!rowStr) continue;
+
+      for (let c = 0; c < rowStr.length; c++) {
+        const pixelType = rowStr[c];
+        if (!pixelType || pixelType === ".") continue;
+
+        cCtx.fillStyle = pixelType === "P" ? NEON_PRIMARY : NEON_SECONDARY;
+        cCtx.fillRect(
+          c * GRID_SIZE + 1,
+          patternRowIndex * GRID_SIZE + 1,
+          GRID_SIZE - 1,
+          GRID_SIZE - 1
+        );
+      }
+    }
   }
 
-  function syncPlacedCardsToSlots() {
+  function syncPlacedCardDomPositions() {
+    const { scrollX, scrollY } = getClampedScroll();
     for (const card of placedCards) {
       const slot = getSlotByIndex(card.slotIndex);
-      if (!slot) continue;
+      if (!slot || !card.el) continue;
 
-      const { baseCol, baseRow } = getCenteredCardAnchorInSlot(slot, card.data);
-      const bounds = getCardBounds(baseCol, baseRow, card.data);
-
-      card.baseCol = baseCol;
-      card.baseRow = baseRow;
-      card.anchorCol = bounds.anchorCol;
-      card.bounds = bounds;
+      card.slot = slot;
+      card.el.style.left = `${slot.minCol * GRID_SIZE - scrollX}px`;
+      card.el.style.top = `${slot.minRow * GRID_SIZE - scrollY}px`;
     }
   }
 
@@ -614,7 +655,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     updateNoteBounds();
     updateDocumentScrollHeight();
-    syncPlacedCardsToSlots();
+    syncPlacedCardDomPositions();
     centerConsoleBottom();
   }
 
@@ -638,28 +679,15 @@
     return placedCards.some((c) => c.slotIndex === slotIndex);
   }
 
-  function checkBoundsOverlap(bounds) {
-    for (const existing of placedCards) {
-      const ex = existing.bounds;
-      const isOverlapping =
-        bounds.minCol <= ex.maxCol &&
-        bounds.maxCol >= ex.minCol &&
-        bounds.minRow <= ex.maxRow &&
-        bounds.maxRow >= ex.minRow;
-
-      if (isOverlapping) return true;
-    }
-
+  function checkSlotOverlapNote(slot) {
     if (window.innerWidth > 600 && webTitleBounds) {
-      const overlapsNote =
-        bounds.minCol <= webTitleBounds.maxCol &&
-        bounds.maxCol >= webTitleBounds.minCol &&
-        bounds.minRow <= webTitleBounds.maxRow &&
-        bounds.maxRow >= webTitleBounds.minRow;
-
-      if (overlapsNote) return true;
+      return (
+        slot.minCol <= webTitleBounds.maxCol &&
+        slot.maxCol >= webTitleBounds.minCol &&
+        slot.minRow <= webTitleBounds.maxRow &&
+        slot.maxRow >= webTitleBounds.minRow
+      );
     }
-
     return false;
   }
 
@@ -668,7 +696,8 @@
       targetEl &&
       (targetEl.closest(".console-box") ||
         targetEl.closest(".console-app-btn") ||
-        targetEl.closest(".note"))
+        targetEl.closest(".note") ||
+        targetEl.closest(".tarot-card"))
     );
   }
 
@@ -709,38 +738,28 @@
 
     const slot = getSlotInfo(col, row);
     if (!slot) return;
-
-    if (isSlotOccupied(slot.slotIndex)) {
-      return;
-    }
+    if (isSlotOccupied(slot.slotIndex)) return;
+    if (checkSlotOverlapNote(slot)) return;
 
     const selectedCard = cardsList[nextCardIndex];
-    const { baseCol, baseRow } = getCenteredCardAnchorInSlot(slot, selectedCard);
-    const bounds = getCardBounds(baseCol, baseRow, selectedCard);
+    const { cardEl, innerCanvas } = createTarotCardElement(selectedCard, slot);
 
-    if (checkBoundsOverlap(bounds)) {
-      return;
-    }
-
-    const selectedPalette = paletteList[paletteIndex % paletteList.length];
-    paletteIndex++;
-
-    placedCards.push({
+    const cardObj = {
       slotIndex: slot.slotIndex,
+      slot,
       data: selectedCard,
       name: selectedCard.name || "",
-      baseCol: baseCol,
-      baseRow: baseRow,
-      anchorCol: bounds.anchorCol,
-      bounds: bounds,
       pattern: selectedCard.pattern || [],
-      primaryColor: selectedPalette.primary || "#4e4035",
-      secondaryColor: selectedPalette.secondary || "#8B9E44",
-      palette: selectedPalette,
+      el: cardEl,
+      innerCanvas,
       currentRowOffset: 0,
       lastGrowTime: performance.now(),
-      growSpeed: 75
-    });
+      growSpeed: 75,
+      isComplete: false
+    };
+
+    drawCardGrowthStep(cardObj);
+    placedCards.push(cardObj);
 
     nextCardIndex = drawNextCardIndex();
   }
@@ -802,7 +821,6 @@
     ctx.restore();
   }
 
-  // placeholder
   function drawSlotGrid(scrollX, scrollY) {
     const layout = getCenteredSlotsLayout();
 
@@ -812,6 +830,7 @@
     ctx.beginPath();
 
     for (const slot of layout.slots) {
+      if (isSlotOccupied(slot.slotIndex)) continue;
       const x = slot.minCol * GRID_SIZE - scrollX;
       const y = slot.minRow * GRID_SIZE - scrollY;
       const w = SLOT_COLS * GRID_SIZE;
@@ -876,8 +895,6 @@
 
     ctx.save();
     ctx.fillStyle = "#e7f70f";
-    ctx.shadowColor = "#e7f70f";
-    ctx.shadowBlur = 10;
 
     for (let r = metrics.minActiveRow; r <= metrics.maxActiveRow; r++) {
       const rowStr = metrics.pattern[r];
@@ -913,78 +930,21 @@
     document.body.style.backgroundPosition = `${-scrollX}px ${-scrollY}px`;
 
     drawGridHoverTrail(now, viewWidth, viewHeight, scrollX, scrollY);
-
     drawSlotGrid(scrollX, scrollY);
     drawIntroTitle(viewWidth, viewHeight, scrollX, scrollY);
 
     for (const card of placedCards) {
-      const pattern = card.pattern;
-      const totalRows = pattern.length;
-      const centerOffset = card.anchorCol;
-
-      if (card.currentRowOffset < totalRows - 1) {
-        if (now - card.lastGrowTime >= card.growSpeed) {
-          card.currentRowOffset++;
-          card.lastGrowTime = now;
-        }
-      }
-
-      for (let step = 0; step <= card.currentRowOffset; step++) {
-        const patternRowIndex = totalRows - 1 - step;
-        const rowStr = pattern[patternRowIndex];
-        if (!rowStr) continue;
-
-        const targetGridRow = card.baseRow - step;
-
-        for (let c = 0; c < rowStr.length; c++) {
-          const pixelType = rowStr[c];
-          if (pixelType === ".") continue;
-
-          const targetGridCol = card.baseCol + (c - centerOffset);
-          if (isCellInNoteZone(targetGridCol, targetGridRow)) continue;
-
-          const screenX = targetGridCol * GRID_SIZE - scrollX;
-          const screenY = targetGridRow * GRID_SIZE - scrollY;
-
-          if (
-            screenX + GRID_SIZE < 0 ||
-            screenX > viewWidth ||
-            screenY + GRID_SIZE < 0 ||
-            screenY > viewHeight
-          ) {
-            continue;
+      const totalRows = card.pattern.length;
+      if (!card.isComplete && totalRows > 0) {
+        if (card.currentRowOffset < totalRows - 1) {
+          if (now - card.lastGrowTime >= card.growSpeed) {
+            card.currentRowOffset++;
+            card.lastGrowTime = now;
+            drawCardGrowthStep(card);
           }
-
-          if (pixelType === "P") {
-            ctx.fillStyle = card.primaryColor;
-          } else if (card.palette && card.palette[pixelType]) {
-            ctx.fillStyle = card.palette[pixelType];
-          } else {
-            ctx.fillStyle = card.secondaryColor;
-          }
-
-          ctx.fillRect(screenX + 1, screenY + 1, GRID_SIZE - 1, GRID_SIZE - 1);
-        }
-      }
-
-      if (card.name && card.currentRowOffset >= totalRows - 1) {
-        const cardCenterX = (card.bounds.minCol + card.bounds.maxCol + 1) * GRID_SIZE * 0.5 - scrollX;
-        const labelBottomY = (card.baseRow + 1 + LABEL_ROWS + SLOT_OFFSET_BOTTOM - 2) * GRID_SIZE - scrollY;
-        const maxLabelWidth = LABEL_COLS * GRID_SIZE;
-
-        if (
-          cardCenterX + maxLabelWidth / 2 >= 0 &&
-          cardCenterX - maxLabelWidth / 2 <= viewWidth &&
-          labelBottomY + 20 >= 0 &&
-          labelBottomY - 20 <= viewHeight
-        ) {
-          ctx.save();
-          ctx.font = "26px 'MedievalSharp', cursive";
-          ctx.fillStyle = card.primaryColor;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "bottom";
-          ctx.fillText(card.name, cardCenterX, labelBottomY, maxLabelWidth);
-          ctx.restore();
+        } else {
+          card.isComplete = true;
+          card.el.classList.add("is-complete");
         }
       }
     }
@@ -1004,53 +964,42 @@
             scrollX,
             scrollY
           );
-        } else if (cardsList.length > 0 && nextCardIndex >= 0) {
-          const previewCard = cardsList[nextCardIndex];
-          const centeredAnchor = getCenteredCardAnchorInSlot(slot, previewCard);
-          const previewBounds = getCardBounds(
-            centeredAnchor.baseCol,
-            centeredAnchor.baseRow,
-            previewCard
-          );
+        } else if (cardsList.length > 0 && nextCardIndex >= 0 && !checkSlotOverlapNote(slot)) {
+          const cardColor = paletteList[0]?.primary || "#4e4035";
 
-          if (!checkBoundsOverlap(previewBounds)) {
-            const selectedPalette = paletteList[paletteIndex % paletteList.length];
-            const cardColor = selectedPalette.primary || "#4e4035";
+          ctx.save();
+          ctx.fillStyle = cardColor;
 
-            ctx.save();
-            ctx.fillStyle = cardColor;
+          const minC = slot.minCol;
+          const maxC = slot.maxCol;
+          const minR = slot.minRow;
+          const maxR = slot.maxRow;
 
-            const minC = previewBounds.minCol;
-            const maxC = previewBounds.maxCol;
-            const minR = previewBounds.minRow;
-            const maxR = previewBounds.maxRow;
+          const cornerCoords = [
+            { c: minC, r: minR }, { c: minC + 1, r: minR }, { c: minC, r: minR + 1 },
+            { c: maxC, r: minR }, { c: maxC - 1, r: minR }, { c: maxC, r: minR + 1 },
+            { c: minC, r: maxR }, { c: minC + 1, r: maxR }, { c: minC, r: maxR - 1 },
+            { c: maxC, r: maxR }, { c: maxC - 1, r: maxR }, { c: maxC, r: maxR - 1 }
+          ];
 
-            const cornerCoords = [
-              { c: minC, r: minR }, { c: minC + 1, r: minR }, { c: minC, r: minR + 1 },
-              { c: maxC, r: minR }, { c: maxC - 1, r: minR }, { c: maxC, r: minR + 1 },
-              { c: minC, r: maxR }, { c: minC + 1, r: maxR }, { c: minC, r: maxR - 1 },
-              { c: maxC, r: maxR }, { c: maxC - 1, r: maxR }, { c: maxC, r: maxR - 1 }
-            ];
+          for (const pt of cornerCoords) {
+            const screenX = pt.c * GRID_SIZE - scrollX;
+            const screenY = pt.r * GRID_SIZE - scrollY;
 
-            for (const pt of cornerCoords) {
-              const screenX = pt.c * GRID_SIZE - scrollX;
-              const screenY = pt.r * GRID_SIZE - scrollY;
-
-              if (
-                screenX + GRID_SIZE >= 0 &&
-                screenX <= viewWidth &&
-                screenY + GRID_SIZE >= 0 &&
-                screenY <= viewHeight
-              ) {
-                ctx.fillRect(screenX + 1, screenY + 1, GRID_SIZE - 1, GRID_SIZE - 1);
-              }
+            if (
+              screenX + GRID_SIZE >= 0 &&
+              screenX <= viewWidth &&
+              screenY + GRID_SIZE >= 0 &&
+              screenY <= viewHeight
+            ) {
+              ctx.fillRect(screenX + 1, screenY + 1, GRID_SIZE - 1, GRID_SIZE - 1);
             }
-
-            const anchorX = hoverGridPos.col * GRID_SIZE - scrollX;
-            const anchorY = hoverGridPos.row * GRID_SIZE - scrollY;
-            ctx.fillRect(anchorX + 1, anchorY + 1, GRID_SIZE - 1, GRID_SIZE - 1);
-            ctx.restore();
           }
+
+          const anchorX = hoverGridPos.col * GRID_SIZE - scrollX;
+          const anchorY = hoverGridPos.row * GRID_SIZE - scrollY;
+          ctx.fillRect(anchorX + 1, anchorY + 1, GRID_SIZE - 1, GRID_SIZE - 1);
+          ctx.restore();
         }
       } else {
         document.body.style.cursor = "default";

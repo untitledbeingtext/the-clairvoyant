@@ -2,6 +2,7 @@ html,
 body {
   min-height: 100vh;
 }
+
 body {
   font-family: "Crimson Text", serif;
   background-image:
@@ -122,11 +123,93 @@ a {
   font-weight: bold;
 }
 
+/* Layer & thẻ bài: frame nâu #4e4035, nội dung neon #e7f70e, giữ nguyên kích thước frame gốc, không drop shadow */
+.tarot-card-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tarot-card {
+  --grid: 8px;
+  --card-cols: 30;
+  --card-rows: 30;
+  --offset-x: 3;
+  --offset-top: 3;
+  --offset-bottom: 3;
+  --label-rows: 5;
+  --frame-brown: #4e4035;
+  --witch-grid-line: rgba(231, 247, 14, 0.14);
+  --witch-neon: #e7f70e;
+
+  position: fixed;
+  width: calc((var(--card-cols) + var(--offset-x) * 2) * var(--grid));
+  height: calc((var(--offset-top) + var(--card-rows) + var(--label-rows) + var(--offset-bottom)) * var(--grid));
+  padding-top: calc(var(--offset-top) * var(--grid));
+  padding-left: calc(var(--offset-x) * var(--grid));
+  padding-right: calc(var(--offset-x) * var(--grid));
+  padding-bottom: calc(var(--offset-bottom) * var(--grid));
+  background-color: var(--frame-brown);
+  background-image:
+    linear-gradient(to right, var(--witch-grid-line) 0.5px, transparent 0.5px),
+    linear-gradient(to bottom, var(--witch-grid-line) 0.5px, transparent 0.5px);
+  background-size: 8px 8px;
+  background-position: 0 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  color: var(--witch-neon);
+  pointer-events: auto;
+  user-select: none;
+  box-shadow: none;
+  filter: none;
+}
+
+.tarot-card:hover {
+  box-shadow: none;
+  filter: none;
+}
+
+.tarot-card-canvas {
+  display: block;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.tarot-card-label {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'MedievalSharp', cursive;
+  font-size: 26px;
+  line-height: 1.15;
+  color: var(--witch-neon);
+  padding-top: 16px;
+  text-align: center;
+  white-space: nowrap;
+  overflow:visible;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.tarot-card.is-complete .tarot-card-label {
+  opacity: 1;
+}
+
 .console-box {
   position: fixed;
   bottom: 20px;
   right: auto;
-  left:auto;
+  left: auto;
   width: 400px;
   background-color: #e7f70e;
   font-family: 'Courier New', Courier, monospace;
@@ -206,7 +289,7 @@ a {
   position: fixed;
   bottom: 20px;
   right: auto;
-  left:auto;
+  left: auto;
   width: 32px;
   height: 32px;
   background-color: #4e4035;
@@ -224,11 +307,6 @@ a {
   touch-action: none;
   transition: transform 0.2s ease, filter 0.2s ease;
 }
-/*
-.console-app-btn:hover {
-  transform: scale(1.06);
-  filter: drop-shadow(0 6px 3px rgba(0, 0, 0, 0.3));
-}*/
 
 .console-app-btn:active {
   cursor: grabbing;
